@@ -425,3 +425,14 @@ def test_shipped_config_windthrow_tegel_family_resolves(device):
     assert entry.id == "windthrow_tegel_fp32"
     assert entry.sha256 and "/models-v4/" in entry.url
     assert "windthrow_tegel_fp32" in reg.recommended
+
+
+@pytest.mark.parametrize("device", ["cpu", "gpu", "coreml"])
+def test_shipped_config_windthrow_tegel_all_family_resolves(device):
+    """The all-five-plots sibling (same release) is its own family, fp32 only."""
+    reg = _shipped_registry()
+    entry = reg.resolve("Windthrow_Tegel_All", device=device)
+    assert entry.id == "windthrow_tegel_all_fp32"
+    assert entry.sha256 and "/models-v4/" in entry.url
+    assert entry.sha256 != reg.get("windthrow_tegel_fp32").sha256
+    assert "windthrow_tegel_all_fp32" in reg.recommended
