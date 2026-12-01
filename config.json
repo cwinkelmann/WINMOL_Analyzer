@@ -5,12 +5,16 @@
         "corpus from release 'models-v2' (tile F1 0.7681 vs the 2023 beech model); ",
         "it is a SEPARATE family because a family maps one entry per precision, so ",
         "two beech models cannot share one. The beech_pytorch_* trio is our ",
-        "retrained PyTorch UNet (standalone, no family - resolve by explicit id)."
+        "retrained PyTorch UNet (standalone, no family - resolve by explicit id).",
+        "Windthrow_Tegel (release 'models-v4') is the beech corpus plus three hand-labelled ",
+        "Tegel/Spandau windthrow plots (R12-P1, R12-P2, R13-P1; seed 1); held-out line F1 ",
+        "0.769 on R12-P3 and 0.601 on R13-P2, the best of the Tegel v2 models."
     ],
     "schema": 2,
     "gui_default": "allspecies_int8",
     "recommended": [
         "allspecies_int8",
+        "windthrow_tegel_fp32",
         "beech_4site_int8",
         "spruce_deadwood_int8",
         "beech_pytorch_int8",
@@ -42,6 +46,10 @@
         "AllSpecies": {
             "label": "All species (2026)",
             "default": "allspecies_fp16"
+        },
+        "Windthrow_Tegel": {
+            "label": "Windthrow, Tegel/Spandau (beech + 3 plots, 2026)",
+            "default": "windthrow_tegel_fp32"
         }
     },
     "models": {
@@ -74,6 +82,16 @@
             "sha256": "63ab08b946d4a3d5e7c489f5f522a9d63591fdc22874c22b8593c11f2a0fc702",
             "size_mb": 29.73,
             "lossless": false
+        },
+        "windthrow_tegel_fp32": {
+            "label": "Windthrow, Tegel/Spandau (fp32)",
+            "family": "Windthrow_Tegel",
+            "precision": "fp32",
+            "url": "https://github.com/cwinkelmann/WINMOL_segmentor_pt/releases/download/models-v4/model_UNet_Windthrow_Tegel_512.onnx",
+            "file": "model_UNet_Windthrow_Tegel_512.onnx",
+            "sha256": "aefca4b4d4ada26147ac095f7ec14c7f419ab956bd35198275d04e6a00b4875f",
+            "size_mb": 124.13,
+            "lossless": true
         },
         "spruce_fp32": {
             "label": "Spruce (fp32, reference)",

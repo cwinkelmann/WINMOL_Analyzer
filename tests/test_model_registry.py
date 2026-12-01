@@ -413,3 +413,15 @@ def test_shipped_config_auto_variant_refuses_uncertified_int8(family):
 def test_shipped_config_has_no_hidden_entries():
     reg = _shipped_registry()
     assert [e.id for e in reg.visible()] == list(reg.entries)
+
+
+
+@pytest.mark.parametrize("device", ["cpu", "gpu", "coreml"])
+def test_shipped_config_windthrow_tegel_family_resolves(device):
+    """The 2026 Tegel/Spandau windthrow model (release models-v4) ships as fp32 only,
+    so every device resolves to it, and it is offered among the recommended models."""
+    reg = _shipped_registry()
+    entry = reg.resolve("Windthrow_Tegel", device=device)
+    assert entry.id == "windthrow_tegel_fp32"
+    assert entry.sha256 and "/models-v4/" in entry.url
+    assert "windthrow_tegel_fp32" in reg.recommended
