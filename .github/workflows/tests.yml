@@ -9,6 +9,10 @@ on:
     tags: ["*"]
   pull_request:
   workflow_dispatch:
+  # Weekly on main (scheduled runs always use the default branch): the full
+  # matrix, then a fresh plugin ZIP on the rolling "weekly" pre-release.
+  schedule:
+    - cron: "0 3 * * 1"   # Mondays 03:00 UTC
 
 # One run per branch or PR; a newer push cancels the older run.
 concurrency:
@@ -56,3 +60,37 @@ jobs:
         with:
           name: WINMOL_Analyzer-plugin-zip
           path: WINMOL_Analyzer-ci.zip
+
+  weekly-release:
+    name: Publish weekly build
+    # Scheduled runs, or "Run workflow" on main. Needs the tests and the
+    # package smoke check; macOS is continue-on-error, so it cannot block.
+    if: >
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+    needs: [tests, package]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Build the plugin ZIP
+        run: |
+          BASE=$(sed -n 's/^version=//p' metadata.txt)
+          echo "VERSION=${BASE}.dev$(date -u +%Y%m%d)" >> "$GITHUB_ENV"
+          bash scripts/build_plugin_zip.sh HEAD WINMOL_Analyzer_QGIS_Plugin.zip "${BASE}.dev$(date -u +%Y%m%d)"
+      # A rolling pre-release: the old one and its tag are replaced each week,
+      # so the download link stays the same. Never marked "Latest", which stays
+      # on the newest real release. Pushes made with GITHUB_TOKEN start no
+      # workflows, so the tag does not trigger the tag-release workflow.
+      - name: Replace the weekly pre-release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release delete weekly --yes --cleanup-tag || true
+          gh release create weekly WINMOL_Analyzer_QGIS_Plugin.zip \
+            --target "$GITHUB_SHA" --prerelease --latest=false \
+            --title "Weekly build of main ($VERSION)" \
+            --notes "Built $(date -u +%Y-%m-%d) from main at ${GITHUB_SHA::7} after the test suite passed. Not a release: for testing. Install in QGIS via Plugins > Install from ZIP."
