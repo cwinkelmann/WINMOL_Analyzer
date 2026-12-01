@@ -415,11 +415,11 @@ def test_shipped_config_has_no_hidden_entries():
     assert [e.id for e in reg.visible()] == list(reg.entries)
 
 
-
 @pytest.mark.parametrize("device", ["cpu", "gpu", "coreml"])
 def test_shipped_config_windthrow_tegel_family_resolves(device):
-    """The 2026 Tegel/Spandau windthrow model (release models-v4) ships as fp32 only,
-    so every device resolves to it, and it is offered among the recommended models."""
+    """The 2026 Tegel/Spandau windthrow model (release models-v4) ships
+    as fp32 only, so every device resolves to it, and it is offered
+    among the recommended models."""
     reg = _shipped_registry()
     entry = reg.resolve("Windthrow_Tegel", device=device)
     assert entry.id == "windthrow_tegel_fp32"
@@ -429,7 +429,7 @@ def test_shipped_config_windthrow_tegel_family_resolves(device):
 
 @pytest.mark.parametrize("device", ["cpu", "gpu", "coreml"])
 def test_shipped_config_windthrow_tegel_all_family_resolves(device):
-    """The all-five-plots sibling (same release) is its own family, fp32 only."""
+    """The all-five-plots sibling (same release): own family, fp32."""
     reg = _shipped_registry()
     entry = reg.resolve("Windthrow_Tegel_All", device=device)
     assert entry.id == "windthrow_tegel_all_fp32"
