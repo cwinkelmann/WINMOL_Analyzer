@@ -2,8 +2,7 @@ name: Tests & package
 
 # Pull requests run Ubuntu and Windows. macOS runs on main, on tags and on
 # demand ("Run workflow"): hosted macOS runners are often not acquired at all,
-# which left red, never-started checks on most PRs. Where macOS runs, its
-# failures count.
+# which left red, never-started checks on most PRs.
 on:
   push:
     branches: [main]
@@ -20,6 +19,9 @@ jobs:
   tests:
     name: Tests — ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
+    # macOS is low priority: its hosted runners are often not acquired, so a
+    # macOS failure or cancellation must not fail the workflow.
+    continue-on-error: ${{ matrix.os == 'macos-latest' }}
     strategy:
       fail-fast: false
       matrix:
